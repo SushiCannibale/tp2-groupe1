@@ -28,7 +28,9 @@ idf.py build
 
 ## Flash and monitor
 
-Use the same firmware on both boards. Run the following in separate ESP-IDF terminals from the project directory, substituting the actual serial ports. Exit each monitor with Ctrl+].
+Use the same firmware on both boards. Run the following in separate ESP-IDF terminals from the project directory, substituting the actual serial ports.
+
+ESP-IDF documents `Ctrl+]` as the shortcut to exit the monitor. Your terminal may intercept this key combination. If the shortcut is unavailable, close the dedicated monitor terminal.
 
 ```sh
 idf.py -p /dev/ttyUSB0 flash monitor
