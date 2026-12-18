@@ -71,16 +71,23 @@ void SE_UART_Start(void)
 {
     ESP_ERROR_CHECK(SE_UART2_Configure());
     /*
-     * TODO(student) Create two queues of 16 complete frames each and an
-     * initially empty binary RX event semaphore. After the checks and queue
-     * assignments below, start RX on CPU1 at priority 6 with its persistent
-     * state. Replace both the handle placeholders and the RX creation result.
+     * TODO Create two queues of 16 complete frames each and an
+     * initially empty binary RX event semaphore.
      * See freertos/queue.h, freertos/semphr.h, freertos/task.h,
      * freertos/idf_additions.h, main/uart_tasks.h and main/app_config.h
      * for the entry point, stack size in bytes, priorities and affinities.
      */
+
+    /*tx_queue = xQueueCreate(TX_QUEUE_DEPTH, ... );
+    rx_queue = xQueueCreate(RX_QUEUE_DEPTH, ...);*/ 
+
     tx_queue = NULL;
     rx_queue = NULL;
+
+
+    /**rx_event.rx_event = xSemaphoreCreateBinary(); */
+
+
     rx_channel.rx_event = NULL;
     if (!tx_queue || !rx_queue || !rx_channel.rx_event) {
         ESP_LOGE(TAG, "Could not allocate queues or RX semaphore");
@@ -88,6 +95,19 @@ void SE_UART_Start(void)
     }
     tx_args.queue = tx_queue;
     rx_args.queue = rx_queue;
+
+
+    /**TODO start RX on CPU1 at priority 6 with its persistent
+     * state. Replace both the handle placeholders and the RX creation result. 
+    xTaskCreatePinnedToCore(Sa_UART_RxTask, "uart_rx", UART_RX_STACK_BYTES, &rx_args,
+                               UART_RX_PRIORITY, NULL, UART_RX_CORE) != pdPASS)
+     
+     TODO => Use the upper call, and store the return value of xTaskCreatePinnedToCore in rx_created 
+     to detect if creation has worked. 
+     */
+
+
+
     BaseType_t rx_created = pdFAIL;
     if (rx_created != pdPASS) {
         ESP_LOGE(TAG, "Could not create RX task");
@@ -105,17 +125,26 @@ void SE_UART_Start(void)
 void SE_UART_CreateTxAndApplicationTasks(void)
 {
     /*
-     * TODO(student) Start TX on CPU1 at priority 5 with its persistent
-     * state. Only after TX creation succeeds, start Application on CPU0
-     * at priority 4. Check both results. See freertos/task.h,
+     * TODO Start TX on CPU1 at priority 5 with its persistent
+     * state. See freertos/task.h,
      * freertos/idf_additions.h, main/uart_tasks.h, main/application_task.h
      * and main/app_config.h for task declarations and stack sizes in bytes.
      */
     BaseType_t tx_created = pdFAIL;
     BaseType_t app_created = pdFAIL;
+
+     /** TODO 1   BaseType_t tx_created = xTaskCreatePinnedToCore(Sa_UART_TxTask, "uart_tx", UART_TX_STACK_BYTES,
+                                                   &tx_args, UART_TX_PRIORITY, NULL, UART_TX_CORE);
+     */
+                         
+                                                   
+
     if (tx_created == pdPASS) {
         app_created = pdFAIL;
     }
+
+    /** TODO 2  app_created = xTaskCreatePinnedToCore(Sa_Application_Task, "application", APP_STACK_BYTES, NULL,
+                               APP_PRIORITY, NULL, APP_CORE) != pdPASS) */
     if (tx_created != pdPASS || app_created != pdPASS) {
         ESP_LOGE(TAG, "Could not create TX or application task");
         abort();

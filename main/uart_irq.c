@@ -154,11 +154,37 @@ esp_err_t SE_UART2_StartRx(uart_rx_channel_t *channel)
     if (error != ESP_OK) {
         return error;
     }
-    /*
-     * TODO(student) Reset the RX FIFO and configure its 8-byte threshold
-     * and 24-bit-time idle timeout. Clear stale status before enabling only
-     * RX FIFO full, timeout and overflow. See hal/uart_ll.h, soc/uart_reg.h
-     * and the constants above. Return success only after setup is complete.
-     */
+
+     /*
+ * TODO
+ *
+ * - Reset the RX FIFO:
+ *   Call uart_ll_rxfifo_rst().
+ *   Parameter: &UART2 (soc/uart_struct.h).
+ *
+ * - Set the RX FIFO-full threshold to 8 bytes:
+ *   Call uart_ll_set_rxfifo_full_thr().
+ *   Parameter 1: &UART2 (soc/uart_struct.h).
+ *   Parameter 2: RX_FIFO_THRESHOLD (defined in this file).
+ *
+ * - Set the RX timeout to 24 bit times:
+ *   Call uart_ll_set_rx_tout().
+ *   Parameter 1: &UART2 (soc/uart_struct.h).
+ *   Parameter 2: RX_TIMEOUT_BIT_TIMES (defined in this file).
+ *
+ * - Clear all pending UART2 interrupts:
+ *   Call uart_ll_clr_intsts_mask().
+ *   Parameter 1: &UART2 (soc/uart_struct.h).
+ *   Parameter 2: UART_LL_INTR_MASK (hal/uart_ll.h).
+ *
+ * - Enable RX FIFO-full, timeout and overflow interrupts:
+ *   Call uart_ll_ena_intr_mask().
+ *   Parameter 1: &UART2 (soc/uart_struct.h).
+ *   Parameter 2: RX_IRQ_MASK (defined in this file).
+ *
+ * - Return ESP_OK once the configuration is complete.
+ *
+ * All UART low-level APIs are defined in hal/uart_ll.h.
+ */
     return ESP_ERR_NOT_SUPPORTED;
 }
