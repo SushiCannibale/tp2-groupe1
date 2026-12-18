@@ -68,7 +68,7 @@ esp_err_t SE_UART2_Configure(void) {
   uart_ll_disable_intr_mask(&UART2, UART_LL_INTR_MASK);
   uart_ll_clr_intsts_mask(&UART2, UART_LL_INTR_MASK);
 
-  error = uart_set_pin(UART_NUM_2, UART_TX_GPIO, UART_RX_GPIO);
+  error = uart_set_pin(UART_NUM_2, UART_TX_GPIO, UART_RX_GPIO, -1, -1);
   return error;
 }
 
