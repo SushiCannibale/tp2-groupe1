@@ -119,16 +119,9 @@ static esp_err_t Si_UART2_InstallInterrupt(uart_rx_channel_t *channel)
     if (xPortGetCoreID() != UART_RX_CORE) {
         return ESP_ERR_INVALID_STATE;
     }
-    /*
-     * TODO(student) Register the UART2 source at hardware level 1 on CPU1.
-     * Dispatch to the existing ISR with the persistent receive channel.
-     * Keep the handle for the affinity check below. See esp_intr_alloc.h,
-     * soc/interrupts.h and main/app_config.h.
-     */
-    (void)Sa_UART2_IRQHandler;
-    (void)channel;
-    intr_handle_t uart_interrupt = NULL;
-    esp_err_t error = ESP_ERR_NOT_SUPPORTED;
+    intr_handle_t uart_interrupt;
+    esp_err_t error = esp_intr_alloc(ETS_UART2_INTR_SOURCE, ESP_INTR_FLAG_LEVEL1,
+                                    Sa_UART2_IRQHandler, channel, &uart_interrupt);
     if (error == ESP_OK) {
         int cpu = esp_intr_get_cpu(uart_interrupt);
         if (cpu != UART_RX_CORE) {
