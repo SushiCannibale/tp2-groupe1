@@ -9,11 +9,13 @@
 
 #include "app_config.h"
 #include "driver/uart.h"
+#include "esp_err.h"
 #include "esp_intr_alloc.h"
 #include "esp_log.h"
 #include "hal/uart_ll.h"
 #include "soc/interrupts.h"
 #include "soc/uart_reg.h"
+#include "soc/uart_struct.h"
 
 enum {
     RX_FIFO_THRESHOLD = 8,
@@ -179,5 +181,12 @@ esp_err_t SE_UART2_StartRx(uart_rx_channel_t *channel)
  *
  * All UART low-level APIs are defined in hal/uart_ll.h.
  */
-    return ESP_ERR_NOT_SUPPORTED;
+
+    uart_ll_rxfifo_rst(&UART2);
+    uart_ll_set_rxfifo_full_thr(&UART2, RX_FIFO_THRESHOLD);
+    uart_ll_set_rx_tout(&UART2, RX_TIMEOUT_BIT_TIMES);
+    uart_ll_clr_intsts_mask(&UART2, UART_LL_INTR_MASK);
+    uart_ll_ena_intr_mask(&UART2, RX_IRQ_MASK);
+
+    return ESP_OK;
 }
